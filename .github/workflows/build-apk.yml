@@ -39,8 +39,185 @@ jobs:
               s = p.read_text()
               assert old in s, (path, old)
               p.write_text(s.replace(old, new, 1))
-          layouts = {'ios_en': 'name: iPhone en_US\nnumberRowMode: AlwaysDisabled\nbottomRowHeightMode: Flexible\nlayoutSetOverrides:\n  symbols: ios_symbols\n  symbolsShifted: ios_symbols_shift\nrows:\n  - letters: q w e r t y u i o p\n  - letters: a s d f g h j k l\n  - letters: $shift z x c v b n m $delete\n  - letters:\n      - $symbols\n      - type: base\n        spec: "!icon/action_emoji|!code/action_emoji"\n        attributes: {style: Functional, showPopup: false}\n      - $space\n      - [".", ","]\n      - $enter\n    splittable: false\n    attributes: {moreKeyMode: OnlyExplicit}\n  - bottom:\n      - type: base\n        spec: "!icon/action_switch_language|!code/action_switch_language"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n      - {type: gap, attributes: {width: Grow}}\n      - type: base\n        spec: "!icon/action_voice_input|!code/action_voice_input"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n    rowHeight: 0.75\n', 'ios_ru': 'name: iPhone ru_RU\nnumberRowMode: AlwaysDisabled\nbottomRowHeightMode: Flexible\nlayoutSetOverrides:\n  symbols: ios_symbols\n  symbolsShifted: ios_symbols_shift\nrows:\n  - letters: й ц у к е н г ш щ з х\n  - letters: ф ы в а п р о л д ж э\n  - letters: $shift я ч с м и т ь б ю $delete\n  - letters:\n      - $symbols\n      - type: base\n        spec: "!icon/action_emoji|!code/action_emoji"\n        attributes: {style: Functional, showPopup: false}\n      - $space\n      - [".", ","]\n      - $enter\n    splittable: false\n    attributes: {moreKeyMode: OnlyExplicit}\n  - bottom:\n      - type: base\n        spec: "!icon/action_switch_language|!code/action_switch_language"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n      - {type: gap, attributes: {width: Grow}}\n      - type: base\n        spec: "!icon/action_voice_input|!code/action_voice_input"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n    rowHeight: 0.75\n', 'ios_tg': 'name: iPhone tg\nnumberRowMode: AlwaysDisabled\nbottomRowHeightMode: Flexible\nlayoutSetOverrides:\n  symbols: ios_symbols\n  symbolsShifted: ios_symbols_shift\nrows:\n  - letters: [[й, ё], [қ, ц], [у, ӯ], к, е, н, [г, ғ], [ш, щ], ҳ, з, х]\n  - letters: [ф, [ҷ, ы], в, а, п, р, о, л, д, ж, э]\n  - letters: [$shift, я, ч, с, м, [и, ӣ], т, [ь, ъ], б, ю, $delete]\n  - letters:\n      - $symbols\n      - type: base\n        spec: "!icon/action_emoji|!code/action_emoji"\n        attributes: {style: Functional, showPopup: false}\n      - $space\n      - [".", ","]\n      - $enter\n    splittable: false\n    attributes: {moreKeyMode: OnlyExplicit}\n  - bottom:\n      - type: base\n        spec: "!icon/action_switch_language|!code/action_switch_language"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n      - {type: gap, attributes: {width: Grow}}\n      - type: base\n        spec: "!icon/action_voice_input|!code/action_voice_input"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n    rowHeight: 0.75\n', 'ios_symbols': 'name: iPhone Symbols 3\nnumberRowMode: AlwaysDisabled\nbottomRowHeightMode: Flexible\nattributes: {moreKeyMode: OnlyExplicit}\noverrideWidths: {Custom1: 0.14}\nrows:\n  - letters: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]\n  - letters: ["-", "/", ":", ";", "(", ")", "₽", "&", "@", "\\""]\n  - letters:\n      - $shift\n      - {type: base, spec: ".", attributes: {width: Custom1}}\n      - {type: base, spec: ",", attributes: {width: Custom1}}\n      - {type: base, spec: "?", attributes: {width: Custom1}}\n      - {type: base, spec: "!", attributes: {width: Custom1}}\n      - {type: base, spec: "\'", attributes: {width: Custom1}}\n      - $delete\n  - letters:\n      - $alphabet\n      - type: base\n        spec: "!icon/action_emoji|!code/action_emoji"\n        attributes: {style: Functional, showPopup: false}\n      - $space\n      - $enter\n    splittable: false\n  - bottom:\n      - type: base\n        spec: "!icon/action_switch_language|!code/action_switch_language"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n      - {type: gap, attributes: {width: Grow}}\n      - type: base\n        spec: "!icon/action_voice_input|!code/action_voice_input"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n    rowHeight: 0.75\n', 'ios_symbols_shift': 'name: iPhone Symbols 4\nnumberRowMode: AlwaysDisabled\nbottomRowHeightMode: Flexible\nattributes: {moreKeyMode: OnlyExplicit}\noverrideWidths: {Custom1: 0.14}\nrows:\n  - letters: ["[", "]", "{", "}", "#", "%", "^", "*", "+", "="]\n  - letters: ["_", "\\\\", "|", "~", "<", ">", "€", "£", "¥", "•"]\n  - letters:\n      - $shift\n      - {type: base, spec: ".", attributes: {width: Custom1}}\n      - {type: base, spec: ",", attributes: {width: Custom1}}\n      - {type: base, spec: "?", attributes: {width: Custom1}}\n      - {type: base, spec: "!", attributes: {width: Custom1}}\n      - {type: base, spec: "\'", attributes: {width: Custom1}}\n      - $delete\n  - letters:\n      - $alphabet\n      - type: base\n        spec: "!icon/action_emoji|!code/action_emoji"\n        attributes: {style: Functional, showPopup: false}\n      - $space\n      - $enter\n    splittable: false\n  - bottom:\n      - type: base\n        spec: "!icon/action_switch_language|!code/action_switch_language"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n      - {type: gap, attributes: {width: Grow}}\n      - type: base\n        spec: "!icon/action_voice_input|!code/action_voice_input"\n        attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}\n    rowHeight: 0.75\n'}
-          layouts["ios_tg"] = layouts["ios_tg"].replace("rows:\n", "attributes: {moreKeyMode: OnlyExplicit}\nrows:\n", 1)
+          layouts = {}
+
+          layouts['ios_en'] = r'''name: iPhone en_US
+          numberRowMode: AlwaysDisabled
+          bottomRowHeightMode: Flexible
+          layoutSetOverrides:
+            symbols: ios_symbols
+            symbolsShifted: ios_symbols_shift
+          rows:
+            - letters: q w e r t y u i o p
+            - letters: a s d f g h j k l
+            - letters: $shift z x c v b n m $delete
+            - letters:
+                - $symbols
+                - type: base
+                  spec: "!icon/action_emoji|!code/action_emoji"
+                  attributes: {style: Functional, showPopup: false}
+                - $space
+                - [".", ","]
+                - $enter
+              splittable: false
+              attributes: {moreKeyMode: OnlyExplicit}
+            - bottom:
+                - type: base
+                  spec: "!icon/action_switch_language|!code/action_switch_language"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+                - {type: gap, attributes: {width: Grow}}
+                - type: base
+                  spec: "!icon/action_voice_input|!code/action_voice_input"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+              rowHeight: 0.75
+          '''
+
+          layouts['ios_ru'] = r'''name: iPhone ru_RU
+          numberRowMode: AlwaysDisabled
+          bottomRowHeightMode: Flexible
+          layoutSetOverrides:
+            symbols: ios_symbols
+            symbolsShifted: ios_symbols_shift
+          rows:
+            - letters: й ц у к е н г ш щ з х
+            - letters: ф ы в а п р о л д ж э
+            - letters: $shift я ч с м и т ь б ю $delete
+            - letters:
+                - $symbols
+                - type: base
+                  spec: "!icon/action_emoji|!code/action_emoji"
+                  attributes: {style: Functional, showPopup: false}
+                - $space
+                - [".", ","]
+                - $enter
+              splittable: false
+              attributes: {moreKeyMode: OnlyExplicit}
+            - bottom:
+                - type: base
+                  spec: "!icon/action_switch_language|!code/action_switch_language"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+                - {type: gap, attributes: {width: Grow}}
+                - type: base
+                  spec: "!icon/action_voice_input|!code/action_voice_input"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+              rowHeight: 0.75
+          '''
+
+          # Keep automatic locale lookups off for tg. Give each digit both a hint and a long-press action.
+          layouts['ios_tg'] = r'''name: iPhone tg
+          numberRowMode: AlwaysDisabled
+          bottomRowHeightMode: Flexible
+          layoutSetOverrides:
+            symbols: ios_symbols
+            symbolsShifted: ios_symbols_shift
+          attributes: {moreKeyMode: OnlyExplicit}
+          rows:
+            - letters:
+                - {type: base, spec: й, hint: "1", moreKeys: ["1", ё]}
+                - {type: base, spec: қ, hint: "2", moreKeys: ["2", ц]}
+                - {type: base, spec: у, hint: "3", moreKeys: ["3", ӯ]}
+                - {type: base, spec: к, hint: "4", moreKeys: ["4"]}
+                - {type: base, spec: е, hint: "5", moreKeys: ["5"]}
+                - {type: base, spec: н, hint: "6", moreKeys: ["6"]}
+                - {type: base, spec: г, hint: "7", moreKeys: ["7", ғ]}
+                - {type: base, spec: ш, hint: "8", moreKeys: ["8", щ]}
+                - {type: base, spec: ҳ, hint: "9", moreKeys: ["9"]}
+                - {type: base, spec: з, hint: "0", moreKeys: ["0"]}
+                - х
+                - ъ
+            - letters: [ф, [ҷ, ы], в, а, п, р, о, л, д, ж, э]
+            - letters: [$shift, я, ч, с, м, и, т, ӣ, б, ю, $delete]
+            - letters:
+                - $symbols
+                - type: base
+                  spec: "!icon/action_emoji|!code/action_emoji"
+                  attributes: {style: Functional, showPopup: false}
+                - $space
+                - [".", ","]
+                - $enter
+              splittable: false
+              attributes: {moreKeyMode: OnlyExplicit}
+            - bottom:
+                - type: base
+                  spec: "!icon/action_switch_language|!code/action_switch_language"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+                - {type: gap, attributes: {width: Grow}}
+                - type: base
+                  spec: "!icon/action_voice_input|!code/action_voice_input"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+              rowHeight: 0.75
+          '''
+
+          layouts['ios_symbols'] = r'''name: iPhone Symbols 3
+          numberRowMode: AlwaysDisabled
+          bottomRowHeightMode: Flexible
+          attributes: {moreKeyMode: OnlyExplicit}
+          overrideWidths: {Custom1: 0.14}
+          rows:
+            - letters: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+            - letters: ["-", "/", ":", ";", "(", ")", "₽", "&", "@", "\""]
+            - letters:
+                - $shift
+                - {type: base, spec: ".", attributes: {width: Custom1}}
+                - {type: base, spec: ",", attributes: {width: Custom1}}
+                - {type: base, spec: "?", attributes: {width: Custom1}}
+                - {type: base, spec: "!", attributes: {width: Custom1}}
+                - {type: base, spec: "'", attributes: {width: Custom1}}
+                - $delete
+            - letters:
+                - $alphabet
+                - type: base
+                  spec: "!icon/action_emoji|!code/action_emoji"
+                  attributes: {style: Functional, showPopup: false}
+                - $space
+                - $enter
+              splittable: false
+            - bottom:
+                - type: base
+                  spec: "!icon/action_switch_language|!code/action_switch_language"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+                - {type: gap, attributes: {width: Grow}}
+                - type: base
+                  spec: "!icon/action_voice_input|!code/action_voice_input"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+              rowHeight: 0.75
+          '''
+
+          layouts['ios_symbols_shift'] = r'''name: iPhone Symbols 4
+          numberRowMode: AlwaysDisabled
+          bottomRowHeightMode: Flexible
+          attributes: {moreKeyMode: OnlyExplicit}
+          overrideWidths: {Custom1: 0.14}
+          rows:
+            - letters: ["[", "]", "{", "}", "#", "%", "^", "*", "+", "="]
+            - letters: ["_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•"]
+            - letters:
+                - $shift
+                - {type: base, spec: ".", attributes: {width: Custom1}}
+                - {type: base, spec: ",", attributes: {width: Custom1}}
+                - {type: base, spec: "?", attributes: {width: Custom1}}
+                - {type: base, spec: "!", attributes: {width: Custom1}}
+                - {type: base, spec: "'", attributes: {width: Custom1}}
+                - $delete
+            - letters:
+                - $alphabet
+                - type: base
+                  spec: "!icon/action_emoji|!code/action_emoji"
+                  attributes: {style: Functional, showPopup: false}
+                - $space
+                - $enter
+              splittable: false
+            - bottom:
+                - type: base
+                  spec: "!icon/action_switch_language|!code/action_switch_language"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+                - {type: gap, attributes: {width: Grow}}
+                - type: base
+                  spec: "!icon/action_voice_input|!code/action_voice_input"
+                  attributes: {width: FunctionalKey, style: NoBackground, showPopup: false}
+              rowHeight: 0.75
+          '''
+
           for name, data in layouts.items():
               p = root / 'java/assets/layouts' / (name + '.yaml')
               p.write_text(data)
