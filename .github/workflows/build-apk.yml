@@ -113,11 +113,11 @@ jobs:
           attributes: {moreKeyMode: OnlyExplicit}
           rows:
             - letters:
-                - {type: base, spec: й, hint: "1", moreKeys: ["1", ё]}
+                - {type: base, spec: й, hint: "1", moreKeys: ["1"]}
                 - {type: base, spec: қ, hint: "2", moreKeys: ["2", ц]}
                 - {type: base, spec: у, hint: "3", moreKeys: ["3", ӯ]}
                 - {type: base, spec: к, hint: "4", moreKeys: ["4"]}
-                - {type: base, spec: е, hint: "5", moreKeys: ["5"]}
+                - {type: base, spec: е, hint: "5", moreKeys: ["5", ё]}
                 - {type: base, spec: н, hint: "6", moreKeys: ["6"]}
                 - {type: base, spec: г, hint: "7", moreKeys: ["7", ғ]}
                 - {type: base, spec: ш, hint: "8", moreKeys: ["8", щ]}
@@ -236,6 +236,57 @@ jobs:
           dark = palette(dark, dict(primary='FF0A84FF', onPrimary='FFFFFFFF', keyboardSurface='FF202023', keyboardSurfaceDim='FF202023', keyboardContainer='FF48484A', keyboardContainerVariant='FF363638', onKeyboardContainer='FFFFFFFF', keyboardPress='FF666669', keyboardFade0='FF202023', keyboardFade1='FF202023', onSurface='FFFFFFFF', onSurfaceVariant='FFD1D1D6'))
           light = palette(light, dict(primary='FF007AFF', onPrimary='FFFFFFFF', keyboardSurface='FFD1D3D9', keyboardSurfaceDim='FFD1D3D9', keyboardContainer='FFFFFFFF', keyboardContainerVariant='FFE5E5EA', onKeyboardContainer='FF111111', keyboardPress='FFB8BBC2', keyboardFade0='FFD1D3D9', keyboardFade1='FFD1D3D9', onSurface='FF111111', onSurfaceVariant='FF48484A'))
           theme.write_text(dark + 'private val lightScheme' + light)
+          PYTHON
+
+      - name: Use iOS-style emoji in the keyboard (26.4, Unicode 17)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fetch one Android font only. No root module or third-party scripts.
+          font=java/assets/fonts/IOSStyleEmoji.ttf
+          url='https://raw.githubusercontent.com/Keinta15/Magisk-iOS-Emoji/301cbbd67e0ef1ea220389f37dfbcfff8428b610/system/fonts/NotoColorEmoji.ttf'
+          digest='f06ab19cd58f6c42ee7e367205e54dd7931c1344b641b977a415a279cf11319f'
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --retry 3 --connect-timeout 20 --max-time 180 --max-filesize 36000000 \
+            --output "$font" "$url"
+          echo "$digest  $font" | sha256sum --check -
+
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          root = Path('java/src/org/futo/inputmethod/latin/uix')
+          def replace_once(path, old, new):
+              file = root / path
+              source = file.read_text(encoding="utf-8")
+              if source.count(old) != 1:
+                  raise RuntimeError(f"Expected one match in {file}. Check the keyboard source version.")
+              file.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+          # Keep the original Noto fallback if the device cannot load the custom font.
+          replace_once("actions/EmojiAction.kt",
+              '    Typeface.createFromAsset(assets, "fonts/NotoColorEmoji_api24.ttf")',
+              '''    try {
+                  Typeface.createFromAsset(assets, "fonts/IOSStyleEmoji.ttf")
+              } catch (_: Exception) {
+                  Typeface.createFromAsset(assets, "fonts/NotoColorEmoji_api24.ttf")
+              }''')
+
+          # Picker, skin-tone variants and emoji suggestions share this lookup.
+          replace_once("theme/Theme.kt",
+              '''        systemPaint.hasGlyph(emoji) -> 0
+                  compatPaint.hasGlyph(emoji) -> 1''',
+              '''        compatTypeface != null && compatPaint.hasGlyph(emoji) -> 1
+                  systemPaint.hasGlyph(emoji) -> 0''')
+
+          anchor = '    TP(\n        "Noto Emoji",'
+          replace_once("settings/pages/credits/ThirdPartyList.kt", anchor,
+              '''    TP(
+                  "Apple MFFM Color Emoji",
+                  "Third-party Android emoji font, iOS 26.4 style (MEEMEmoji / Keinta15)",
+                  "https://github.com/Keinta15/Magisk-iOS-Emoji/releases/tag/v26.4",
+                  "Font metadata: Copyright 2022 Google Inc. Artwork by Apple.",
+                  License.OFL1_1
+              ),
+          ''' + anchor)
           PYTHON
 
       - name: Build APK
