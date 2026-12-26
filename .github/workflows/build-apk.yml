@@ -287,6 +287,157 @@ jobs:
                   License.OFL1_1
               ),
           ''' + anchor)
+
+          # Reuse the packaged font for emoji in both clipboard previews.
+          # Numeric text and all original copy/paste actions are left alone.
+          import json
+          catalog = json.loads(Path("java/res/raw/gemoji.json").read_text(encoding="utf-8"))
+          bases = sorted({ord(item['emoji'][0]) for item in catalog if item.get('emoji')})
+          if len(bases) < 1000 or not {0x1F602, 0x1F923, 0x2764}.issubset(bases):
+              raise RuntimeError("Unexpected emoji catalog")
+          rows = [", ".join(map(str, bases[i:i + 16])) for i in range(0, len(bases), 16)]
+          generated = {
+              "ClipboardEmojiRuns.java": '''package org.futo.inputmethod.latin.uix;
+
+          import java.text.BreakIterator;
+          import java.util.Arrays;
+          import java.util.Locale;
+
+          /** Preview formatting only. Neither the paste payload nor clipboard history is rewritten. */
+          public final class ClipboardEmojiRuns {
+              private ClipboardEmojiRuns() {}
+
+              // Generated from the keyboard's catalog, so newly added emoji are recognized too.
+              private static final int[] BASES = {
+                  __BASES__
+              };
+
+              public interface Visitor {
+                  void span(int start, int end);
+              }
+
+              private static BreakIterator characters(String text) {
+                  BreakIterator iterator = BreakIterator.getCharacterInstance(Locale.ROOT);
+                  iterator.setText(text);
+                  return iterator;
+              }
+
+              /** Do not cut inside a surrogate pair, a flag, a skin tone or a family. */
+              public static String shorten(String text, int limit, int keep) {
+                  if (text.length() <= limit) return text;
+                  BreakIterator it = characters(text);
+                  int cut = 0;
+                  for (int count = 1; count <= limit + 1; count++) {
+                      int end = it.next();
+                      if (end == BreakIterator.DONE) return text;
+                      if (count == keep) cut = end;
+                  }
+                  return text.substring(0, cut) + "…";
+              }
+
+              // Only the combined keycap takes the emoji font. Ordinary digits, # and * stay text.
+              private static boolean useEmoji(String text, int start, int end) {
+                  int base = text.codePointAt(start);
+                  if ((base >= '0' && base <= '9') || base == '*' || base == '#') {
+                      return (end == start + 2 && text.charAt(start + 1) == 0x20E3)
+                          || (end == start + 3 && text.charAt(start + 1) == 0xFE0F
+                              && text.charAt(start + 2) == 0x20E3);
+                  }
+                  if (base < 0xA9 || Arrays.binarySearch(BASES, base) < 0) return false;
+                  int next = start + Character.charCount(base);
+                  if (next < end && text.charAt(next) == 0xFE0E) return false;
+                  if ((base == 0xA9 || base == 0xAE || base == 0x2122) && end == next) return false;
+                  return true;
+              }
+
+              // Group neighbors into one span. No text is retained after the preview goes away.
+              public static void visit(String text, Visitor visitor) {
+                  BreakIterator it = characters(text);
+                  int run = -1;
+                  int start = it.first();
+                  for (int end = it.next(); end != BreakIterator.DONE; start = end, end = it.next()) {
+                      if (useEmoji(text, start, end)) {
+                          if (run < 0) run = start;
+                      } else if (run >= 0) {
+                          visitor.span(run, start);
+                          run = -1;
+                      }
+                  }
+                  if (run >= 0) visitor.span(run, text.length());
+              }
+          }
+          '''.replace("__BASES__", ",\n        ".join(rows)),
+              "ClipboardPreviewText.kt": '''package org.futo.inputmethod.latin.uix
+
+          import androidx.compose.material3.Text
+          import androidx.compose.runtime.Composable
+          import androidx.compose.runtime.remember
+          import androidx.compose.ui.Modifier
+          import androidx.compose.ui.text.EmojiSupportMatch
+          import androidx.compose.ui.text.PlatformTextStyle
+          import androidx.compose.ui.text.SpanStyle
+          import androidx.compose.ui.text.TextStyle
+          import androidx.compose.ui.text.buildAnnotatedString
+          import org.futo.inputmethod.latin.uix.theme.LocalCompatEmojiFamily
+
+          @Composable
+          internal fun ClipboardPreviewText(value: String, style: TextStyle, modifier: Modifier = Modifier) {
+              val family = LocalCompatEmojiFamily.current
+              if (family == null) {
+                  Text(text = value, style = style, modifier = modifier)
+                  return
+              }
+
+              val preview = remember(value, family) {
+                  val emojiStyle = SpanStyle(fontFamily = family)
+                  buildAnnotatedString {
+                      append(value)
+                      ClipboardEmojiRuns.visit(value) { start, end ->
+                          addStyle(emojiStyle, start, end)
+                      }
+                  }
+              }
+
+              Text(
+                  text = preview,
+                  style = style.copy(
+                      platformStyle = PlatformTextStyle(emojiSupportMatch = EmojiSupportMatch.None)
+                  ),
+                  modifier = modifier
+              )
+          }
+          ''',
+          }
+          for filename, body in generated.items():
+              with (root / filename).open("x", encoding="utf-8") as file:
+                  file.write(body)
+
+          replace_once("QuickClip.kt",
+              r'Text(text.replace("\n", " "), style = Typography.Small)',
+              r'ClipboardPreviewText(text.replace("\n", " "), style = Typography.Small)')
+          replace_once("QuickClip.kt",
+              'if (txt.length > 12) txt.take(10) + "..." else txt',
+              'ClipboardEmojiRuns.shorten(txt, 12, 10)')
+          replace_once("QuickClip.kt",
+              'if(it[1].length > 6) it[1].take(6) + "..." else it[1]',
+              'ClipboardEmojiRuns.shorten(it[1], 6, 6)')
+
+          history = "actions/clipboard/ClipboardHistoryAction.kt"
+          replace_once(history,
+              'import android.content.ClipDescription',
+              '''import org.futo.inputmethod.latin.uix.ClipboardEmojiRuns
+          import org.futo.inputmethod.latin.uix.ClipboardPreviewText
+          import android.content.ClipDescription''')
+          replace_once(history,
+              r'''    var result = text.replace("\n", " ")
+              if(result.length > maxLength) {
+                  result = result.substring(0, maxLength) + "..."
+              }
+              return result''',
+              r'''    return ClipboardEmojiRuns.shorten(text, maxLength, maxLength).replace("\n", " ")''')
+          replace_once(history,
+              'Text(text, modifier = Modifier.padding(8.dp, 2.dp), style = Typography.SmallMl)',
+              'ClipboardPreviewText(text, modifier = Modifier.padding(8.dp, 2.dp), style = Typography.SmallMl)')
           PYTHON
 
       - name: Build APK
